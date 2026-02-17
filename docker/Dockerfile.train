@@ -1,0 +1,24 @@
+# Training Dockerfile — GPU-enabled YOLOv8 training
+FROM nvidia/cuda:12.1.1-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y \
+    python3 python3-pip python3-dev \
+    libgl1-mesa-glx libglib2.0-0 \
+    git wget curl \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN ln -sf /usr/bin/python3 /usr/bin/python
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+# Default: training
+ENTRYPOINT ["python", "scripts/run_pipeline.py"]
+CMD ["--phase", "train", "--config", "configs/train_central.yaml"]

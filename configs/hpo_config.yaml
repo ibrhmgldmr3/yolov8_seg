@@ -1,0 +1,90 @@
+# Optuna HPO config
+study_name: yolov8_hpo
+n_trials: 50
+timeout: 14400  # 4 hours max
+direction: maximize  # maximize mAP
+pruner: MedianPruner
+pruner_startup_trials: 5
+pruner_warmup_steps: 10
+
+# Base training params (fixed during HPO)
+base:
+  task: detect
+  model: yolov8s.pt
+  data: datasets/v1/data.yaml
+  seed: 42
+  project: outputs/hpo_trials
+
+# HPO-specific training budget
+hpo_epochs: 30
+final_epochs: 150
+top_k: 3  # retraining top-k configs
+
+# Search space
+search_space:
+  lr0:
+    type: log_uniform
+    low: 0.0001
+    high: 0.01
+  lrf:
+    type: uniform
+    low: 0.01
+    high: 0.2
+  momentum:
+    type: uniform
+    low: 0.85
+    high: 0.95
+  weight_decay:
+    type: log_uniform
+    low: 0.0001
+    high: 0.001
+  warmup_epochs:
+    type: int
+    low: 1
+    high: 5
+  warmup_momentum:
+    type: uniform
+    low: 0.5
+    high: 0.9
+  imgsz:
+    type: categorical
+    choices: [512, 640, 768]
+  batch:
+    type: categorical
+    choices: [8, 16, 32]
+  mosaic:
+    type: uniform
+    low: 0.5
+    high: 1.0
+  mixup:
+    type: uniform
+    low: 0.0
+    high: 0.3
+  hsv_h:
+    type: uniform
+    low: 0.0
+    high: 0.03
+  hsv_s:
+    type: uniform
+    low: 0.3
+    high: 0.9
+  hsv_v:
+    type: uniform
+    low: 0.2
+    high: 0.6
+  scale:
+    type: uniform
+    low: 0.3
+    high: 0.7
+  translate:
+    type: uniform
+    low: 0.05
+    high: 0.2
+
+# Edge-aware optimization (optional)
+# Uncomment to add latency penalty:
+# edge_penalty:
+#   enabled: true
+#   lambda: 0.001  # penalty coefficient
+#   target_device: cuda
+#   target_imgsz: 640

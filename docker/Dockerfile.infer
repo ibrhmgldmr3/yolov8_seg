@@ -1,0 +1,35 @@
+# Inference Dockerfile — lightweight for serving
+FROM nvidia/cuda:12.1.1-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y \
+    python3 python3-pip python3-dev \
+    libgl1-mesa-glx libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN ln -sf /usr/bin/python3 /usr/bin/python
+
+WORKDIR /app
+
+# Install only inference dependencies
+RUN pip install --no-cache-dir \
+    ultralytics>=8.1.0 \
+    onnxruntime-gpu>=1.16.0 \
+    fastapi>=0.104.0 \
+    uvicorn[standard]>=0.24.0 \
+    python-multipart>=0.0.6 \
+    opencv-python>=4.8.0 \
+    Pillow>=10.0.0
+
+COPY src/serve/ src/serve/
+COPY src/__init__.py src/
+
+# Copy model weights (mount or COPY)
+# COPY exports/best.onnx /app/model.onnx
+
+EXPOSE 8000
+
+ENTRYPOINT ["python", "-m", "src.serve.api"]
+CMD ["--model", "/app/model.onnx", "--port", "8000"]
