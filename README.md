@@ -11,7 +11,6 @@ Ana amaclar:
 
 Not:
 - Proje datasetten bagimsizdir.
-- Veri, agirlik ve cikti dosyalari `.gitignore` ile dislanir.
 
 ## Ozellikler
 
@@ -187,6 +186,3 @@ docker/       Docker dosyalari
 - Repoda veri ve buyuk binary dosya tutma.
 - Kod, config ve dokumantasyon odakli temiz bir kaynak repo tut.
 
-## Lisans
-
-Istersen `LICENSE` dosyasi ekleyerek lisansini belirt.
